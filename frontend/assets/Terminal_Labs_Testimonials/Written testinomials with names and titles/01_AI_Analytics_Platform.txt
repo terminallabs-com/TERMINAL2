@@ -1,0 +1,6 @@
+Project: AI Analytics Platform
+Name: Aarav Sharma
+Title: Chief Data Officer
+
+Testimonial:
+"Terminal Labs turned our raw data into real-time actionable insights. Their enterprise-grade AI platform completely transformed our decision-making and helped us boost operational efficiency overnight. Outstanding work!"

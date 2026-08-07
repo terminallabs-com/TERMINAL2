@@ -1,0 +1,6 @@
+Project: Cloud DevOps Infrastructure
+Name: Henrik Lindqvist
+Title: Lead DevOps Engineer
+
+Testimonial:
+"Terminal Labs automated our multi-cloud deployment pipeline seamlessly. Deployments that used to take hours now take minutes, with zero downtime."

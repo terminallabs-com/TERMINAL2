@@ -1,0 +1,6 @@
+Project: Mobile Banking App
+Name: Lukas Weber
+Title: Head of Product
+
+Testimonial:
+"An incredible mix of high security and seamless UX. The biometric authentication is lightning fast, and our users love how clean and intuitive the app feels."
