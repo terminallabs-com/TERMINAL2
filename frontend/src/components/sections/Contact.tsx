@@ -12,6 +12,7 @@ import {
   LayoutGrid,
   Calendar,
   IndianRupee,
+  DollarSign,
   Edit3,
   Lock,
   ArrowRight,
@@ -32,6 +33,9 @@ import {
 } from "lucide-react";
 import { siteConfig } from "@/data/content";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import PhoneInput from "react-phone-number-input";
+import "react-phone-number-input/style.css";
+import { AnimatePresence, motion } from "framer-motion";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -46,6 +50,9 @@ export default function Contact() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [country, setCountry] = useState<string>("IN");
+  const [isTimelineFocused, setIsTimelineFocused] = useState(false);
+  const [budgetError, setBudgetError] = useState("");
 
   const servicesList = [
     { num: "1", name: "AI Automation", icon: Cpu },
@@ -67,6 +74,15 @@ export default function Contact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Budget Validation
+    const minBudget = country === "IN" ? 2000 : 50;
+    const numBudget = Number(formData.budget);
+    if (isNaN(numBudget) || numBudget < minBudget) {
+      setBudgetError(`Minimum project budget is ${country === "IN" ? "₹2,000" : "$50 USD"}`);
+      return;
+    }
+    setBudgetError("");
     
     // Snapshot payload for background dispatch
     const payload = { ...formData };
@@ -293,14 +309,13 @@ export default function Contact() {
                         Phone Number <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <Phone className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="tel"
-                          required
+                        <PhoneInput
+                          international
+                          defaultCountry="IN"
                           value={formData.phone}
-                          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                          placeholder="+91 98765 43210"
-                          className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 transition-all text-xs font-body"
+                          onChange={(val) => setFormData({ ...formData, phone: val?.toString() || "" })}
+                          onCountryChange={(c) => setCountry(c as string || "IN")}
+                          className="w-full px-4 h-[46px] rounded-xl border border-slate-200/90 bg-white text-slate-900 focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-500/10 transition-all text-xs font-body flex items-center [&_.PhoneInputInput]:flex-1 [&_.PhoneInputInput]:border-none [&_.PhoneInputInput]:outline-none [&_.PhoneInputInput]:bg-transparent [&_.PhoneInputInput]:ml-2 [&_.PhoneInputCountrySelectArrow]:ml-1 [&_.PhoneInputCountryIcon]:w-6 [&_.PhoneInputCountryIcon]:h-4 [&_.PhoneInputCountryIcon]:shadow-sm"
                         />
                       </div>
                     </div>
@@ -337,13 +352,10 @@ export default function Contact() {
                         className="w-full pl-11 pr-8 py-3.5 rounded-xl border border-slate-200/90 bg-white text-slate-900 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 transition-all text-xs font-body appearance-none"
                       >
                         <option value="">Select a Service</option>
-                        <option value="AI Agents & Automation">AI Agents &amp; Automation</option>
-                        <option value="Custom Web Development">Custom Web Development</option>
-                        <option value="SaaS Product Development">SaaS Product Development</option>
-                        <option value="Mobile App Development">Mobile App Development</option>
-                        <option value="WhatsApp Business CRM">WhatsApp Business CRM</option>
-                        <option value="UI/UX & Branding Design">UI/UX &amp; Branding Design</option>
-                        <option value="DevOps & Cloud Infrastructure">DevOps &amp; Cloud Infrastructure</option>
+                        {servicesList.map((svc) => (
+                          <option key={svc.num} value={svc.name}>{svc.name}</option>
+                        ))}
+                        <option value="Other">Other (Please specify in your message)</option>
                       </select>
                       <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 text-xs">
                         ▼
@@ -363,44 +375,79 @@ export default function Contact() {
                           required
                           value={formData.timeline}
                           onChange={(e) => setFormData({ ...formData, timeline: e.target.value })}
+                          onFocus={() => setIsTimelineFocused(true)}
+                          onBlur={() => setIsTimelineFocused(false)}
                           className="w-full pl-11 pr-8 py-3.5 rounded-xl border border-slate-200/90 bg-white text-slate-900 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 transition-all text-xs font-body appearance-none"
                         >
                           <option value="">Select Timeline</option>
-                          <option value="LessThan1Month">&lt; 1 Month</option>
-                          <option value="1to3Months">1 - 3 Months</option>
-                          <option value="3to6Months">3 - 6 Months</option>
-                          <option value="6PlusMonths">6+ Months</option>
+                          <option value="ASAP">ASAP</option>
+                          <option value="1to2Weeks">1–2 Weeks</option>
+                          <option value="2to4Weeks">2–4 Weeks</option>
+                          <option value="1to2Months">1–2 Months</option>
+                          <option value="2to3Months">2–3 Months</option>
+                          <option value="3PlusMonths">3+ Months</option>
                         </select>
                         <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 text-xs">
                           ▼
                         </div>
                       </div>
+                      <AnimatePresence>
+                        {isTimelineFocused && (
+                          <motion.div
+                            initial={{ opacity: 0, y: -10, height: 0 }}
+                            animate={{ opacity: 1, y: 0, height: "auto" }}
+                            exit={{ opacity: 0, y: -10, height: 0 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="mt-2 p-3 bg-teal-50/50 border border-teal-100/50 rounded-lg flex gap-2 items-start">
+                              <Sparkles className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                              <p className="text-[11px] text-teal-800 leading-relaxed font-medium">
+                                Great products take time. Choose a realistic timeline to help us plan and deliver the highest quality solution.
+                              </p>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
 
                     <div>
                       <label className="block text-xs font-bold text-slate-800 mb-2 font-heading">
-                        Budget Range (INR) <span className="text-red-500">*</span>
+                        Estimated Budget ({country === "IN" ? "INR" : "USD"}) <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <IndianRupee className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <select
+                        {country === "IN" ? (
+                          <IndianRupee className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        ) : (
+                          <DollarSign className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        )}
+                        <input
+                          type="number"
                           required
+                          min={country === "IN" ? 2000 : 50}
                           value={formData.budget}
-                          onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                          className="w-full pl-11 pr-8 py-3.5 rounded-xl border border-slate-200/90 bg-white text-slate-900 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 transition-all text-xs font-body appearance-none"
-                        >
-                          <option value="">Select Budget Range</option>
-                          <option value="1k-5k">₹1,000 - ₹5,000</option>
-                          <option value="5k-8k">₹5,000 - ₹8,000</option>
-                          <option value="8k-15k">₹8,000 - ₹15,000</option>
-                          <option value="15k-25k">₹15,000 - ₹25,000</option>
-                          <option value="25k-50k">₹25,000 - ₹50,000</option>
-                          <option value="50kPlus">₹50,000+</option>
-                        </select>
-                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 text-xs">
-                          ▼
-                        </div>
+                          onChange={(e) => {
+                            setFormData({ ...formData, budget: e.target.value });
+                            setBudgetError("");
+                          }}
+                          onBlur={(e) => {
+                            const minBudget = country === "IN" ? 2000 : 50;
+                            const val = Number(e.target.value);
+                            if (e.target.value && val < minBudget) {
+                              setFormData({ ...formData, budget: minBudget.toString() });
+                              setBudgetError(`Adjusted to minimum budget: ${country === "IN" ? "₹2,000" : "$50 USD"}`);
+                            }
+                          }}
+                          placeholder={country === "IN" ? "2000" : "50"}
+                          className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-slate-200/90 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 transition-all text-xs font-body"
+                        />
                       </div>
+                      {budgetError ? (
+                        <p className="text-[11px] text-red-500 mt-1.5 font-medium">{budgetError}</p>
+                      ) : (
+                        <p className="text-[10px] text-slate-500 mt-1.5">
+                          {country === "IN" ? "Minimum project budget: ₹2,000" : "Minimum project budget: $50 USD"}
+                        </p>
+                      )}
                     </div>
                   </div>
 

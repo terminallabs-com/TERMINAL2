@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, PanInfo } from "framer-motion";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Brain,
   Code,
@@ -14,6 +15,11 @@ import {
   Search,
   Video,
   Share2,
+  MessageSquare,
+  Target,
+  FileText,
+  Users,
+  Database,
   ArrowRight,
   ArrowUpRight,
   ChevronLeft,
@@ -22,94 +28,150 @@ import {
 import ScrollReveal from "@/components/ui/ScrollReveal";
 
 interface ServiceItem {
-  id: number;
+  id: string;
   title: string;
   category: string;
   desc: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   href: string;
+  image: string;
 }
 
 const homeServices: ServiceItem[] = [
   {
-    id: 1,
-    title: "AI Agents",
-    category: "AI & Automation",
-    desc: "Automate conversations, support and operations with intelligent AI.",
-    icon: Brain,
-    href: "/services/ai-agents",
-  },
-  {
-    id: 2,
-    title: "Web Development",
+    id: "web-development",
+    title: "Web Design & Development",
     category: "Development",
-    desc: "Modern websites built for speed, growth and conversions.",
+    desc: "Your website is often the first impression customers have of your business. We create modern, responsive, and high-performing websites.",
     icon: Code,
     href: "/services/web-development",
+    image: "/assets/services/web_dev.png",
   },
   {
-    id: 3,
-    title: "Mobile Apps",
+    id: "mobile-app-development",
+    title: "Mobile App Development",
     category: "Development",
-    desc: "Native and cross-platform mobile experiences.",
+    desc: "We develop mobile applications that are intuitive, secure, and built for long-term growth across Android and iOS.",
     icon: Smartphone,
     href: "/services/mobile-app-development",
+    image: "/assets/services/mobile_apps.png",
   },
   {
-    id: 4,
-    title: "Cloud Solutions",
-    category: "Infrastructure",
-    desc: "Secure scalable infrastructure for growing businesses.",
-    icon: Cloud,
-    href: "/services/devops-cloud-solutions",
+    id: "ai-agents",
+    title: "AI Agents",
+    category: "Artificial Intelligence",
+    desc: "Empower your business with AI agents that automate conversations, simplify operations, and assist your team around the clock.",
+    icon: Brain,
+    href: "/services/ai-agents",
+    image: "/assets/services/ai_agents.png",
   },
   {
-    id: 5,
-    title: "UI/UX Design",
-    category: "Design",
-    desc: "Beautiful interfaces users enjoy using.",
-    icon: Palette,
-    href: "/services/ui-ux-brand-identity-design",
+    id: "whatsapp-automation",
+    title: "WhatsApp Business Automation",
+    category: "Automation",
+    desc: "Our WhatsApp automation solutions help you respond instantly, automate support, nurture leads, and simplify communication.",
+    icon: MessageSquare,
+    href: "/services/whatsapp-automation",
+    image: "/assets/services/automation.png",
   },
   {
-    id: 6,
-    title: "Data Analytics",
-    category: "Data & Insights",
-    desc: "Transform business data into actionable insights.",
-    icon: BarChart3,
-    href: "/services/data-analytics-visualization",
-  },
-  {
-    id: 7,
-    title: "Automation",
-    category: "AI & Automation",
-    desc: "Connect apps and eliminate repetitive work.",
-    icon: Zap,
-    href: "/services/automation-workflows",
-  },
-  {
-    id: 8,
-    title: "SEO",
+    id: "social-media-management",
+    title: "Social Media Management",
     category: "Marketing",
-    desc: "Improve visibility and organic growth.",
-    icon: Search,
-    href: "/services/seo-search-engine-optimization",
-  },
-  {
-    id: 9,
-    title: "Video Production",
-    category: "Media",
-    desc: "Professional videos that increase engagement.",
-    icon: Video,
-    href: "/services/video-editing-production",
-  },
-  {
-    id: 10,
-    title: "Social Media",
-    category: "Marketing",
-    desc: "Build a strong online brand presence.",
+    desc: "A strong social media presence helps your business stay connected with customers and reach new audiences.",
     icon: Share2,
     href: "/services/social-media-management",
+    image: "/assets/services/social_media.png",
+  },
+  {
+    id: "video-editing-production",
+    title: "Video Editing & Production",
+    category: "Creative Content",
+    desc: "We produce high-quality videos that tell your story, promote your brand, and increase engagement.",
+    icon: Video,
+    href: "/services/video-editing-production",
+    image: "/assets/services/video_production.png",
+  },
+  {
+    id: "data-analytics-visualization",
+    title: "Data Analytics & Visualization",
+    category: "Data & Insights",
+    desc: "We organize, analyze, and visualize information through interactive dashboards and reports that help you understand performance.",
+    icon: BarChart3,
+    href: "/services/data-analytics-visualization",
+    image: "/assets/services/data_analytics.png",
+  },
+  {
+    id: "ads-content-creation",
+    title: "Ads & Content Creation",
+    category: "Marketing",
+    desc: "We create persuasive campaigns designed to attract qualified leads and generate measurable business results.",
+    icon: Target,
+    href: "/services/ads-content-creation",
+    image: "/assets/services/machine_learning.png",
+  },
+  {
+    id: "automation-workflows",
+    title: "Automation Workflows",
+    category: "Automation",
+    desc: "Reduce manual work and improve efficiency by connecting your business tools through intelligent automation workflows.",
+    icon: Zap,
+    href: "/services/automation-workflows",
+    image: "/assets/services/automation.png",
+  },
+  {
+    id: "seo-search-engine-optimization",
+    title: "Search Engine Optimization (SEO)",
+    category: "Marketing",
+    desc: "Our SEO strategies improve search rankings and increase organic traffic so customers find your business before competitors.",
+    icon: Search,
+    href: "/services/seo-search-engine-optimization",
+    image: "/assets/services/seo.png",
+  },
+  {
+    id: "copywriting-ghostwriting",
+    title: "Copywriting & Ghostwriting",
+    category: "Creative Content",
+    desc: "We create compelling content that reflects your brand voice while helping you connect with your audience and achieve goals.",
+    icon: FileText,
+    href: "/services/copywriting-ghostwriting",
+    image: "/assets/services/web_dev.png",
+  },
+  {
+    id: "discord-server-management",
+    title: "Discord Server Management",
+    category: "Community",
+    desc: "We help businesses create, organize, and manage professional Discord communities that remain active and secure.",
+    icon: Users,
+    href: "/services/discord-server-management",
+    image: "/assets/services/social_media.png",
+  },
+  {
+    id: "data-cleaning",
+    title: "Data Cleaning",
+    category: "Data & Insights",
+    desc: "We clean, organize, and standardize your datasets by removing duplicates, correcting inconsistencies, and preparing your information.",
+    icon: Database,
+    href: "/services/data-cleaning",
+    image: "/assets/services/data_analytics.png",
+  },
+  {
+    id: "devops-cloud-solutions",
+    title: "DevOps & Cloud Solutions",
+    category: "Infrastructure",
+    desc: "We help you deploy, automate, and manage cloud environments that improve application performance and reliability.",
+    icon: Cloud,
+    href: "/services/devops-cloud-solutions",
+    image: "/assets/services/cloud_solutions.png",
+  },
+  {
+    id: "ui-ux-brand-identity-design",
+    title: "UI/UX & Brand Identity Design",
+    category: "Design",
+    desc: "We craft intuitive user experiences and distinctive brand identities that build credibility and improve usability.",
+    icon: Palette,
+    href: "/services/ui-ux-brand-identity-design",
+    image: "/assets/services/ui_ux.png",
   },
 ];
 
@@ -120,20 +182,27 @@ export default function HomeServices() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
 
-  // Detect prefers-reduced-motion — initialize via lazy state, subscribe via effect
+  // Detect mobile
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile(); // Check immediately on mount
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  // Detect prefers-reduced-motion
   useEffect(() => {
     const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
-    // Sync initial value inside a microtask to avoid synchronous setState in effect
     queueMicrotask(() => setPrefersReducedMotion(mql.matches));
     const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
     mql.addEventListener("change", handler);
     return () => mql.removeEventListener("change", handler);
   }, []);
 
-  // Navigate helpers
   const goTo = useCallback((index: number) => {
     setCurrentIndex(((index % TOTAL) + TOTAL) % TOTAL);
   }, []);
@@ -146,7 +215,7 @@ export default function HomeServices() {
     setCurrentIndex((prev) => (prev - 1 + TOTAL) % TOTAL);
   }, []);
 
-  // Auto-slide timer — restarts on every currentIndex change or hover change
+  // Auto-slide timer
   useEffect(() => {
     if (isHovered || prefersReducedMotion) {
       if (timerRef.current) clearInterval(timerRef.current);
@@ -192,33 +261,39 @@ export default function HomeServices() {
     if (diff < -TOTAL / 2) diff += TOTAL;
     const absDiff = Math.abs(diff);
 
-    // Cards far away — completely hidden
-    if (absDiff > 2) {
+    // Cards far away or side cards on mobile — completely hidden
+    if (absDiff > 1 || (isMobile && absDiff === 1)) {
       return {
-        x: diff > 0 ? 700 : -700,
-        scale: 0.75,
+        x: diff > 0 ? "150%" : "-150%",
+        scale: 0.8,
         opacity: 0,
         zIndex: 0,
       };
     }
 
-    // Spacing: active=0, adjacent=±260, outer=±440 (desktop)
-    const offsets = [0, 260, 440];
-    const scales = [1, 0.9, 0.8];
-    const opacities = [1, 0.25, 0.18];
+    // Active card
+    if (absDiff === 0) {
+      return {
+        x: "0%",
+        scale: 1,
+        opacity: 1,
+        zIndex: 10,
+      };
+    }
 
+    // Adjacent cards on desktop
     return {
-      x: diff * (offsets[absDiff] || 440),
-      scale: scales[absDiff] ?? 0.8,
-      opacity: opacities[absDiff] ?? 0.18,
-      zIndex: 10 - absDiff * 3,
+      x: diff > 0 ? "105%" : "-105%",
+      scale: 0.92,
+      opacity: 0.65,
+      zIndex: 5,
     };
   };
 
   // Only animate GPU-friendly properties
   const springTransition = prefersReducedMotion
     ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 170, damping: 26, mass: 1 };
+    : { type: "tween", ease: "easeInOut", duration: 0.6 };
 
   return (
     <section
@@ -304,10 +379,9 @@ export default function HomeServices() {
                   zIndex: transform.zIndex,
                 }}
                 transition={springTransition}
-                className="absolute w-[310px] sm:w-[380px] md:w-[560px] lg:w-[620px] h-[360px] sm:h-[380px] md:h-[420px] will-change-transform"
+                className="absolute w-[85%] sm:w-[75%] md:w-[60%] lg:w-[50%] max-w-[640px] h-[360px] sm:h-[380px] md:h-[420px] will-change-transform"
                 style={{
                   transformOrigin: "center center",
-                  filter: isActive ? "none" : `blur(${Math.abs(index - currentIndex) > 0 ? 4 : 0}px)`,
                 }}
                 aria-hidden={!isActive}
                 role="group"
@@ -315,57 +389,68 @@ export default function HomeServices() {
                 aria-label={`Slide ${index + 1} of ${TOTAL}: ${service.title}`}
               >
                 <div
-                  className={`w-full h-full rounded-3xl p-7 sm:p-8 md:p-10 flex flex-col justify-between overflow-hidden transition-all duration-500 border group
+                  className={`w-full h-full p-7 sm:p-8 md:p-10 flex flex-col justify-between overflow-hidden transition-all duration-500 relative group
                     ${
                       isActive
-                        ? "pointer-events-auto bg-white backdrop-blur-[24px] border-slate-200/80 shadow-xl"
-                        : "pointer-events-none bg-white/60 border-slate-200/50"
+                        ? "pointer-events-auto shadow-2xl"
+                        : "pointer-events-none"
                     }
                   `}
                   onClick={() => {
                     if (!isActive) goTo(index);
                   }}
                 >
-                  {/* Top row: icon + category */}
-                  <div className="relative z-10 flex justify-between items-start">
+                  {/* Background Image Container */}
+                  <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden rounded-3xl bg-[#050505]">
+                    <Image
+                      src={service.image}
+                      alt={`${service.title} Background`}
+                      fill
+                      className={`object-cover transition-opacity duration-700 ${isActive ? 'opacity-[0.85]' : 'opacity-40'}`}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/20 z-10" />
+                  </div>
+                  
+                  {/* Top row: Number + Icon */}
+                  <div className="relative z-10 flex flex-col items-start gap-4">
+                    <span className="text-[#C4A47C] font-playfair text-xl md:text-2xl font-medium tracking-wider">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
                     <div
-                      className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center border transition-all duration-500
-                        ${isActive ? "bg-[#0F8B8D]/10 border-[#0F8B8D]/15 shadow-xs" : "bg-slate-100 border-slate-200/60"}
+                      className={`w-12 h-12 md:w-14 md:h-14 rounded-[14px] flex items-center justify-center border transition-all duration-500
+                        ${isActive ? "border-[#C4A47C]/40 bg-black/40 backdrop-blur-md" : "border-white/10 bg-black/20"}
                       `}
                     >
                       <Icon
-                        className={`w-5 h-5 md:w-6 md:h-6 transition-colors duration-300 ${isActive ? "text-[#0F8B8D]" : "text-slate-400"}`}
+                        className={`w-5 h-5 md:w-6 md:h-6 transition-colors duration-300 ${isActive ? "text-[#C4A47C]" : "text-white/40"}`}
                         strokeWidth={1.5}
                       />
                     </div>
-                    {isActive && (
-                      <span className="px-3 py-1 rounded-full border border-[#0F8B8D]/20 bg-[#0F8B8D]/10 text-[11px] font-bold text-[#0F8B8D] uppercase tracking-wider">
-                        {service.category}
-                      </span>
-                    )}
                   </div>
 
-                  {/* Content */}
-                  <div className="relative z-10 mt-auto">
-                    <h3 className="text-2xl sm:text-3xl md:text-[2.2rem] font-heading font-extrabold text-[#132238] mb-3 leading-tight group-hover:text-[#0F8B8D] transition-colors">
+                  {/* Content (Bottom) */}
+                  <div className="relative z-10 mt-auto flex flex-col items-start">
+                    <h3 className={`font-playfair font-semibold leading-tight transition-colors duration-300
+                      ${isActive ? "text-2xl sm:text-3xl md:text-[2.2rem] text-white mb-3" : "text-xl md:text-2xl text-white/70"}
+                    `}>
                       {service.title}
                     </h3>
+                    
                     {isActive && (
-                      <p className="text-[#5B6472] text-base md:text-lg font-body leading-relaxed max-w-md mb-6">
-                        {service.desc}
-                      </p>
-                    )}
-
-                    {/* Explore button — only on active card */}
-                    {isActive && (
-                      <Link
-                        href={service.href}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0F8B8D]/5 hover:bg-[#0F8B8D]/10 border border-[#0F8B8D]/20 hover:border-[#0F8B8D]/30 text-sm font-bold text-[#132238] hover:text-[#0F8B8D] transition-all duration-300 group/btn"
-                        tabIndex={isActive ? 0 : -1}
-                      >
-                        Explore Solution
-                        <ArrowUpRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform duration-200" />
-                      </Link>
+                      <div className="mt-1">
+                        <p className="text-white/80 text-sm md:text-base font-body leading-relaxed max-w-sm mb-5">
+                          {service.desc}
+                        </p>
+                        <Link
+                          href={service.href}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C4A47C]/10 hover:bg-[#C4A47C]/20 border border-[#C4A47C]/30 text-sm font-bold text-white hover:text-[#C4A47C] transition-all duration-300 group/btn backdrop-blur-sm"
+                          tabIndex={isActive ? 0 : -1}
+                        >
+                          Explore Solution
+                          <ArrowUpRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform duration-200" />
+                        </Link>
+                      </div>
                     )}
                   </div>
                 </div>

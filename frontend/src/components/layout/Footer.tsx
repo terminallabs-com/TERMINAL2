@@ -2,7 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import LogoIcon from "@/components/ui/LogoIcon";
+import Logo from "@/components/ui/Logo";
 import { siteConfig } from "@/data/content";
 
 export default function Footer() {
@@ -13,11 +13,13 @@ export default function Footer() {
           
           {/* Brand Column (2 cols) */}
           <div className="col-span-2 space-y-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <LogoIcon className="w-8 h-8" />
-              <span className="font-heading font-extrabold text-xl tracking-tight text-white">
-                {siteConfig.name}
-              </span>
+            <Link href="/" aria-label="Home">
+              <Logo 
+                iconSize="w-8 h-8"
+                terminalTextClass="text-xl font-black italic text-white tracking-wide"
+                labsTextClass="text-[10px] font-semibold italic text-[#0F8B8D] tracking-[0.25em] uppercase"
+                dashClass="h-[1px] w-4 bg-[#0F8B8D]"
+              />
             </Link>
             <p className="text-slate-400 text-xs leading-relaxed max-w-sm font-body">
               {siteConfig.tagline}
@@ -86,7 +88,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 font-body">
-          <p>© 2025 Terminal Labs. All rights reserved.</p>
+          <p>© 2026 Terminal Labs. All rights reserved.</p>
           <div className="flex items-center gap-6 mt-4 sm:mt-0">
             <Link href="/privacy-policy" className="hover:text-slate-400 transition-colors">Privacy Policy</Link>
             <Link href="/terms-and-conditions" className="hover:text-slate-400 transition-colors">Terms &amp; Conditions</Link>

@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { navLinks } from "@/data/content";
 
 import LogoIcon from "@/components/ui/LogoIcon";
+import Logo from "@/components/ui/Logo";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -35,22 +36,8 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             {/* Logo */}
-            <Link href="/" prefetch={true} className="flex items-center gap-2 group">
-              <div className="relative flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
-                <LogoIcon className="w-8 h-8 md:w-10 md:h-10" />
-              </div>
-              <div className="flex flex-col justify-center leading-none">
-                <span className="font-heading font-black text-xl md:text-2xl text-dark tracking-[-0.03em]">
-                  TERMINAL
-                </span>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="h-[1px] w-4 bg-primary/60"></span>
-                  <span className="font-heading font-semibold text-[10px] md:text-xs text-primary tracking-[0.25em] uppercase leading-none">
-                    LABS
-                  </span>
-                  <span className="h-[1px] w-4 bg-primary/60"></span>
-                </div>
-              </div>
+            <Link href="/" prefetch={true} aria-label="Home">
+              <Logo />
             </Link>
 
             {/* Desktop Nav */}
