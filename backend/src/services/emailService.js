@@ -1,10 +1,10 @@
 const nodemailer = require('nodemailer');
 const fs = require('fs');
 
-const RECIPIENT_EMAIL = 'helloterminallabs@gmail.com';
+const RECIPIENT_EMAIL = 'terminallabs@zohomail.in';
 
 async function sendEmailNotification(subject, formDataPayload, htmlContent, excelPath) {
-  // 1. Dispatch via Web3Forms API to helloterminallabs@gmail.com
+  // 1. Dispatch via Web3Forms API
   try {
     const response = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
@@ -13,27 +13,30 @@ async function sendEmailNotification(subject, formDataPayload, htmlContent, exce
         Accept: 'application/json',
       },
       body: JSON.stringify({
-        access_key: process.env.WEB3FORMS_ACCESS_KEY || '05df4fbf-0c67-4e63-8a30-22c608f65809',
+        access_key: process.env.WEB3FORMS_ACCESS_KEY,
         email_to: RECIPIENT_EMAIL,
         subject: subject,
         from_name: 'Terminal Labs Backend API',
         ...formDataPayload,
       }),
     });
+
     const result = await response.json();
     console.log('[Email Service Web3Forms Result]:', result);
   } catch (err) {
     console.error('[Email Service Web3Forms Error]:', err.message);
   }
 
-  // 2. Dispatch via Nodemailer if SMTP credentials are provided in .env
-  const smtpUser = process.env.SMTP_USER || RECIPIENT_EMAIL;
-  const smtpPass = process.env.SMTP_PASS || '';
+  // 2. Dispatch via Zoho Mail SMTP
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASS;
 
-  if (smtpPass) {
+  if (smtpUser && smtpPass) {
     try {
       const transporter = nodemailer.createTransport({
-        service: 'gmail',
+        host: process.env.SMTP_HOST || 'smtp.zoho.com',
+        port: Number(process.env.SMTP_PORT || 465),
+        secure: true, // true for port 465
         auth: {
           user: smtpUser,
           pass: smtpPass,
@@ -45,16 +48,30 @@ async function sendEmailNotification(subject, formDataPayload, htmlContent, exce
         to: RECIPIENT_EMAIL,
         subject: subject,
         html: htmlContent,
-        attachments: excelPath && fs.existsSync(excelPath)
-          ? [{ filename: 'submissions.xlsx', path: excelPath }]
-          : [],
+        attachments:
+          excelPath && fs.existsSync(excelPath)
+            ? [
+                {
+                  filename: 'submissions.xlsx',
+                  path: excelPath,
+                },
+              ]
+            : [],
       };
 
       await transporter.sendMail(mailOptions);
-      console.log('[Email Service Nodemailer] Sent successfully to', RECIPIENT_EMAIL);
+
+      console.log(
+        '[Email Service Zoho SMTP] Sent successfully to',
+        RECIPIENT_EMAIL
+      );
     } catch (err) {
-      console.error('[Email Service Nodemailer Error]:', err.message);
+      console.error('[Email Service Zoho SMTP Error]:', err.message);
     }
+  } else {
+    console.warn(
+      '[Email Service Zoho SMTP] SMTP_USER or SMTP_PASS is not configured'
+    );
   }
 }
 
